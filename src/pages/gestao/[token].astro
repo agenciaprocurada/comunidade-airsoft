@@ -223,15 +223,20 @@ const GRADE = "md:grid-cols-[2.25rem_minmax(0,1.6fr)_7.5rem_12rem_9rem]";
           </form>
         </div>
 
+        <div class="mt-6 flex flex-col gap-3 md:flex-row">
         <button
           type="button"
           id="gerar-lista"
           data-titulo={dados.evento.nome}
           data-vagas={vagas ?? ""}
-          class="mt-6 inline-flex min-h-[3.5rem] w-full items-center justify-center gap-2 border border-oliva-500 bg-oliva-500 px-6 py-3 font-display text-[1.125rem] font-bold uppercase tracking-[0.08em] text-fundo transition-colors hover:bg-oliva-300 md:w-auto"
+          class="inline-flex min-h-[3.5rem] w-full items-center justify-center gap-2 border border-oliva-500 bg-oliva-500 px-6 py-3 font-display text-[1.125rem] font-bold uppercase tracking-[0.08em] text-fundo transition-colors hover:bg-oliva-300 md:w-auto"
         >
           Gerar lista atualizada
         </button>
+          <a href={`${BASE_URL}/termo.pdf`} target="_blank" rel="noopener" class="inline-flex min-h-[3.5rem] w-full items-center justify-center gap-2 border border-borda-forte px-6 py-3 font-display text-[1.125rem] font-bold uppercase tracking-[0.08em] text-tinta transition-colors hover:border-oliva-300 md:w-auto">
+            Imprimir todos os termos ({resumo.assinados})
+          </a>
+        </div>
 
         {ok && MENSAGENS[ok] && <p class="mt-5 border border-ok/70 bg-ok-bg p-3 text-[0.9375rem] text-ok-texto" role="status">{MENSAGENS[ok]}</p>}
         {erroAcao && <p class="mt-5 border border-alerta bg-alerta-bg p-3 text-[0.9375rem] text-alerta-texto" role="alert">{ERROS[erroAcao] ?? "Não foi possível concluir."}</p>}
@@ -372,7 +377,8 @@ const GRADE = "md:grid-cols-[2.25rem_minmax(0,1.6fr)_7.5rem_12rem_9rem]";
                             <p class="mt-0.5 break-words text-[0.75rem] leading-snug text-texto-2" title={`Assinatura de ${i.assinou_nome}`}>
                               {i.assinou_nome}{i.assinou_em ? ` · ${dataHoraBr(i.assinou_em).split(", ")[0]}` : ""}
                             </p>
-                            <form method="post" class="mt-1" data-confirmar={`Desfazer a ligação de ${i.nome} com a assinatura?`}>
+                            <a href={`${BASE_URL}/termo.pdf?id=${i.id}`} target="_blank" rel="noopener" class="mr-3 mt-1 inline-block text-[0.75rem] font-semibold text-oliva-300 underline hover:text-oliva-500">imprimir termo</a>
+                            <form method="post" class="mt-1 inline" data-confirmar={`Desfazer a ligação de ${i.nome} com a assinatura?`}>
                               <input type="hidden" name="acao" value="vincular" />
                               <input type="hidden" name="id" value={i.id} />
                               <input type="hidden" name="assinatura_id" value="" />
@@ -425,6 +431,7 @@ const GRADE = "md:grid-cols-[2.25rem_minmax(0,1.6fr)_7.5rem_12rem_9rem]";
 
             <div class="mt-4 grid gap-2">
               <button type="button" id="a-pago" class="min-h-[3rem] border border-borda-forte px-4 text-[0.9375rem] font-semibold text-tinta hover:border-oliva-300"></button>
+              <a id="a-imprimir" hidden target="_blank" rel="noopener" class="flex min-h-[3rem] items-center justify-center border border-oliva-500 px-4 text-[0.9375rem] font-semibold text-tinta hover:border-oliva-300">Imprimir termo assinado</a>
               <button type="button" id="a-vincular" class="min-h-[3rem] border border-borda-forte px-4 text-[0.9375rem] font-semibold text-tinta hover:border-oliva-300">Vincular assinatura</button>
               <form method="post" id="a-desfazer" hidden>
                 <input type="hidden" name="acao" value="vincular" />
@@ -692,6 +699,9 @@ const GRADE = "md:grid-cols-[2.25rem_minmax(0,1.6fr)_7.5rem_12rem_9rem]";
         : "Sem assinatura ligada a este inscrito";
       termo.className = `mt-3 border px-3 py-2 text-[0.875rem] ${assinou ? "border-ok/60 bg-ok-bg text-ok-texto" : "border-alerta/60 text-alerta-texto"}`;
       document.getElementById("a-pago")!.textContent = pago ? "Desmarcar pagamento" : "Marcar como pago";
+      const imprimir = document.getElementById("a-imprimir") as HTMLAnchorElement;
+      imprimir.hidden = !assinou;
+      imprimir.href = `${location.pathname.replace(/\/$/, "")}/termo.pdf?id=${id}`;
       document.getElementById("a-vincular")!.hidden = assinou;
       const desfazer = document.getElementById("a-desfazer") as HTMLFormElement;
       desfazer.hidden = !assinou;
