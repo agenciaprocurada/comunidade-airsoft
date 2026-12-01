@@ -49,23 +49,6 @@ const foto = (codigo: string) => {
       </h1>
       <p class="mt-2 text-center text-texto-2">{kit.apoio}</p>
 
-      <p class="mt-5 border-2 border-borda-forte bg-papel px-3 py-2 text-center text-sm leading-snug text-texto-2">
-        Publicidade: links de afiliado. A Comunidade Airsoft pode receber comissão pela compra.
-      </p>
-
-      <div class="mt-4 border-2 border-latao bg-papel-2 px-3 py-3 text-sm leading-snug text-tinta">
-        <p class="font-display text-base font-bold uppercase text-latao">Antes de comprar</p>
-        <ul class="mt-1 list-disc space-y-1 pl-5">
-          <li>Pergunte ao campo qual proteção para os olhos ele aceita. Muitos pedem modelo vedado.</li>
-          <li>Confira no anúncio o certificado dos óculos, além do tamanho e da cor dos produtos.</li>
-          <li>
-            Esta lista não tem máscara nem rádio. Veja no{" "}
-            <a href="/guias/equipamento-de-protecao-no-airsoft" class="text-oliva-300 underline">guia de proteção</a>{" "}
-            o que usar no rosto.
-          </li>
-        </ul>
-      </div>
-
       {
         kit.grupos.map((grupo) => (
           <section class="mt-7">
@@ -97,7 +80,7 @@ const foto = (codigo: string) => {
                       </span>
                       {produto.detalhe && <span class="mt-1 block text-sm text-texto-2">{produto.detalhe}</span>}
                       <span class="mt-2 inline-block bg-oliva-300 px-2 py-1 font-dado text-xs uppercase text-fundo">
-                        Ver no Mercado Livre
+                        Ver preço agora
                       </span>
                     </span>
                   </a>
