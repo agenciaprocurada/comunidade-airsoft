@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { gerarTextoCompartilhamento, linkWhatsApp } from "../src/lib/compartilhar-achado.ts";
-import { ROTULO_LOJA, type Oferta } from "../src/lib/achados.ts";
+import { type Oferta } from "../src/lib/achados.ts";
 
-test("texto identifica a comunidade, normaliza o nome e informa preço visto e afiliação", () => {
+test("texto identifica a comunidade, normaliza o nome e informa o preço visto", () => {
   const texto = gerarTextoCompartilhamento("  Rifle\n\tNeptune\u0000 – Edição especial  ", {
     loja: "mercadolivre", url: "https://meli.la/Exemplo123", preco: 1234.56,
   });
   assert.equal(texto, "Encontrei este achado na Comunidade AIRSOFT!\n\n" +
     "Rifle Neptune – Edição especial\nPreço visto: R$\u00a01.234,56\n\n" +
-    "Link de afiliado (Mercado Livre):\nhttps://meli.la/Exemplo123\n\n" +
+    "https://meli.la/Exemplo123\n\n" +
     "Mais achados: https://www.comunidadeairsoft.com.br/achados");
 });
 
@@ -19,7 +19,7 @@ test("preço ausente, zero ou não finito omite a linha inteira sem deixar pará
       loja: "shopee", url: "https://s.shopee.com.br/Exemplo", preco,
     });
     assert.equal(texto.includes("Preço visto:"), false);
-    assert.ok(texto.includes("Óculos de proteção\n\nLink de afiliado (Shopee):"));
+    assert.ok(texto.includes("Óculos de proteção\n\nhttps://s.shopee.com.br/Exemplo\n"));
     assert.equal(texto.includes("\n\n\n"), false);
   }
 });
@@ -34,8 +34,8 @@ test("preserva links curtos, tokens, parâmetros repetidos e fragmentos em todas
   ];
   for (const oferta of ofertas) {
     const texto = gerarTextoCompartilhamento("Produto com link cadastrado", oferta);
-    const rotulo = `Link de afiliado (${ROTULO_LOJA[oferta.loja]}):\n`;
-    assert.equal(texto.split(rotulo)[1].split("\n\nMais achados:")[0], oferta.url);
+    assert.equal(texto.split("Produto com link cadastrado\n\n")[1].split("\n\nMais achados:")[0], oferta.url);
+    assert.equal(texto.includes("Link de afiliado"), false);
     assert.equal(texto.includes("utm_"), false);
   }
 });

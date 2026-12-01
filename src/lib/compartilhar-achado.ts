@@ -1,4 +1,4 @@
-import { ROTULO_LOJA, formatarPreco, type Oferta } from "./achados.ts";
+import { formatarPreco, type Oferta } from "./achados.ts";
 
 /** Prepara o texto; a URL afiliada sai exatamente como foi cadastrada. */
 export function gerarTextoCompartilhamento(
@@ -15,7 +15,6 @@ export function gerarTextoCompartilhamento(
     titulo,
     ...(preco ? [`Preço visto: ${preco}`] : []),
     "",
-    `Link de afiliado (${ROTULO_LOJA[oferta.loja]}):`,
     oferta.url,
     "",
     "Mais achados: https://www.comunidadeairsoft.com.br/achados",
