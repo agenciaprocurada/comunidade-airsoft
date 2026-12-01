@@ -1,0 +1,189 @@
+---
+/**
+ * /biolink — página de links para a bio das redes sociais.
+ *
+ * Sem Header/Footer: quem chega aqui vem do celular, pelo Instagram, e
+ * precisa só escolher um destino. Fica fora do Google e do sitemap
+ * (astro.config.mjs) porque não tem conteúdo próprio.
+ *
+ * Cada clique vira o evento `biolink_click` no Analytics.
+ */
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Logo from "../components/Logo.astro";
+import perfil from "../assets/biolink-perfil.webp";
+
+/** Cole aqui o endereço da lista completa do kit. Vazio = "Em breve". */
+const LINK_KIT_INICIANTE: string = "";
+
+interface Item {
+  id: string;
+  titulo: string;
+  apoio: string;
+  href: string;
+  /** Desenho do ícone (viewBox 24x24, só traço). */
+  icone: string;
+  destaque?: boolean;
+}
+
+const ITENS: Item[] = [
+  {
+    id: "armeiro",
+    titulo: "Encontre um armeiro",
+    apoio: "Manutenção e conserto da sua réplica",
+    href: "/armeiros",
+    icone: "M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-2.4z",
+  },
+  {
+    id: "campos",
+    titulo: "Campos próximos de você",
+    apoio: "Busque por estado e cidade",
+    href: "/campos",
+    icone: "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  },
+  {
+    id: "kit-iniciante",
+    titulo: "Kit Iniciante",
+    apoio: "A lista do que comprar para começar",
+    href: LINK_KIT_INICIANTE,
+    icone: "M9 6V4.5h6V6M4 8h16v12H4zM4 13h16M10 13v2h4v-2",
+    destaque: true,
+  },
+  {
+    id: "primeira-replica",
+    titulo: "As melhores réplicas para iniciante",
+    apoio: "Como escolher a primeira sem errar",
+    href: "/guias/como-escolher-a-primeira-replica-de-airsoft",
+    icone: "M12 3v4M12 17v4M3 12h4M17 12h4M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM12 12h.01",
+  },
+  {
+    id: "promocoes",
+    titulo: "Promoções de produtos",
+    apoio: "Publicidade: links de afiliado",
+    href: "/achados",
+    icone: "M3 12.5V4h8.500L21 13.5 13.5 21zM7.500 8.500h.01",
+  },
+  {
+    id: "guias",
+    titulo: "Guias de airsoft",
+    apoio: "Do primeiro jogo à manutenção",
+    href: "/guias",
+    icone: "M12 6.500C10 5 7 4.500 3 5v14c4-.500 7 0 9 1.500 2-1.500 5-2 9-1.500V5c-4-.500-7 0-9 1.500zM12 6.500v14",
+  },
+];
+---
+
+<Base
+  titulo="Links"
+  descricao="Armeiros, campos, kit iniciante, réplicas, promoções e guias de airsoft em um só lugar."
+  semCasca
+  semIndexar
+>
+  <div class="fundo-grade min-h-screen px-4 py-10">
+    <div class="mx-auto flex w-full max-w-md flex-col items-center">
+      <Image
+        src={perfil}
+        alt="Apresentador da Comunidade Airsoft com boné camuflado e colete tático"
+        width={152}
+        height={152}
+        densities={[2, 3]}
+        loading="eager"
+        class="h-[152px] w-[152px] rounded-full border-4 border-oliva-300 object-cover"
+      />
+
+      <Logo class="mt-5 h-16 w-auto brightness-0 invert" />
+
+      <h1 class="mt-6 text-center font-display text-3xl font-bold uppercase leading-none text-tinta">
+        Airsoft do zero <span class="text-oliva-300">ao jogo</span>
+      </h1>
+      <p class="mt-2 text-center text-texto-2">Escolha por onde começar.</p>
+
+      <nav aria-label="Links da Comunidade Airsoft" class="mt-8 w-full">
+        <ul class="flex flex-col gap-3">
+          {
+            ITENS.map((item) => {
+              const Caixa = item.href ? "a" : "div";
+              return (
+                <li>
+                  <Caixa
+                    href={item.href || undefined}
+                    data-biolink={item.href ? item.id : undefined}
+                    class:list={[
+                      "flex min-h-[76px] items-center gap-4 border-2 px-4 py-3",
+                      item.destaque ? "border-latao bg-papel-2" : "border-borda-forte bg-papel",
+                      item.href && "transition hover:-translate-y-0.5 hover:border-oliva-300 hover:bg-papel-2",
+                    ]}
+                  >
+                    <span
+                      class:list={[
+                        "flex h-12 w-12 shrink-0 items-center justify-center text-fundo",
+                        item.destaque ? "bg-latao" : "bg-oliva-300",
+                      ]}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="h-7 w-7"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d={item.icone} />
+                      </svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-display text-xl font-bold uppercase leading-tight text-tinta">
+                        {item.titulo}
+                      </span>
+                      <span class="mt-1 block text-sm leading-snug text-texto-2">{item.apoio}</span>
+                    </span>
+                    {
+                      item.href ? (
+                        <span class="shrink-0 font-display text-2xl text-oliva-300" aria-hidden="true">
+                          ›
+                        </span>
+                      ) : (
+                        <span class="shrink-0 border border-latao px-2 py-1 font-dado text-xs uppercase text-latao">
+                          Em breve
+                        </span>
+                      )
+                    }
+                  </Caixa>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <a
+        href="/"
+        data-biolink="site"
+        class="mt-8 font-dado text-sm text-latao underline-offset-4 hover:underline"
+      >
+        comunidadeairsoft.com.br
+      </a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .fundo-grade {
+    background-image:
+      linear-gradient(rgb(43 50 34 / 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(43 50 34 / 0.35) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+</style>
+
+<script>
+  declare const gtag: (...args: unknown[]) => void;
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-biolink]")) {
+    link.addEventListener("click", () => {
+      if (typeof gtag === "function") gtag("event", "biolink_click", { destino: link.dataset.biolink });
+    });
+  }
+</script>
