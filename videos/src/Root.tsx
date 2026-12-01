@@ -6,6 +6,8 @@ import { CriarArea } from "./cenas/CriarArea";
 import { Reposicionar } from "./cenas/Reposicionar";
 import { Revelacao } from "./cenas/Revelacao";
 import { Chamada } from "./cenas/Chamada";
+import { VideoAeg } from "./aeg/VideoAeg";
+import { DURACAO_FRAMES } from "./aeg/dados";
 import { VideoVertical } from "./vertical/VideoVertical";
 import { VideoOperacoes } from "./operacoes/VideoOperacoes";
 import { Dor as DorOp } from "./operacoes/cenas/Dor";
@@ -46,6 +48,17 @@ import { Chamada as ChamadaV } from "./vertical/cenas/Chamada";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/* Como funciona uma AEG — 9:16 com 3D, narração e trilha. */}
+      <Composition
+        id="VideoAeg"
+        component={VideoAeg}
+        durationInFrames={DURACAO_FRAMES}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ musica: true, narracao: false }}
+      />
+
       <Composition
         id="VideoGeradorMapa"
         component={VideoGeradorMapa}

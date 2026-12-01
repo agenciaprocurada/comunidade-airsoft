@@ -6,19 +6,24 @@
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {
+    "@react-three/fiber": "9.0.0",
     "@remotion/cli": "4.0.518",
     "@remotion/google-fonts": "4.0.518",
     "@remotion/media": "4.0.518",
     "@remotion/tailwind-v4": "4.0.518",
+    "@remotion/three": "4.0.518",
     "@remotion/transitions": "4.0.518",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "remotion": "4.0.518",
-    "tailwindcss": "4.0.0"
+    "tailwindcss": "4.0.0",
+    "three": "0.170.0",
+    "use-sync-external-store": "1.7.0"
   },
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.518",
     "@types/react": "19.2.7",
+    "@types/three": "^0.170.0",
     "@types/web": "0.0.166",
     "eslint": "9.19.0",
     "prettier": "3.8.1",
@@ -34,7 +39,11 @@
     "render:vertical": "remotion render VideoVertical out/gerador-de-mapas-1080x1920.mp4",
     "batida": "node scripts/gerar-batida-guia.mjs",
     "render:operacoes": "remotion render VideoOperacoes out/organizador-de-operacoes-1920x1080.mp4",
-    "render:operacoes-vertical": "remotion render VideoOperacoesVertical out/organizador-de-operacoes-1080x1920.mp4"
+    "render:operacoes-vertical": "remotion render VideoOperacoesVertical out/organizador-de-operacoes-1080x1920.mp4",
+    "aeg:narrar": "node scripts/narrar-aeg.mjs",
+    "aeg:render": "node scripts/render-aeg.mjs",
+    "aeg:timeline": "node scripts/exportar-aeg.mjs",
+    "aeg:blender": "node scripts/exportar-aeg.mjs && node scripts/render-blender.mjs"
   },
   "sideEffects": [
     "*.css"
