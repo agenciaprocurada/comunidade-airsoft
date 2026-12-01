@@ -13,8 +13,12 @@ import Base from "../layouts/Base.astro";
 import Logo from "../components/Logo.astro";
 import perfil from "../assets/biolink-perfil.webp";
 
-/** Cole aqui o endereço da lista completa do kit. Vazio = "Em breve". */
-const LINK_KIT_INICIANTE: string = "";
+/** Cole em `href` o endereço da lista de cada kit. Vazio = "Em breve". */
+const KITS: { id: string; titulo: string; apoio: string; href: string }[] = [
+  { id: "kit-economico", titulo: "Kit Econômico", apoio: "Menor custo para começar", href: "" },
+  { id: "kit-custo-beneficio", titulo: "Kit Melhor Custo-Benefício", apoio: "Equilíbrio entre preço e qualidade", href: "" },
+  { id: "kit-qualidade", titulo: "Kit Qualidade", apoio: "Maior custo, foco em qualidade", href: "" },
+];
 
 interface Item {
   id: string;
@@ -24,6 +28,8 @@ interface Item {
   /** Desenho do ícone (viewBox 24x24, só traço). */
   icone: string;
   destaque?: boolean;
+  /** Em vez de abrir um endereço, pergunta qual kit a pessoa busca. */
+  pergunta?: boolean;
 }
 
 const ITENS: Item[] = [
@@ -45,9 +51,10 @@ const ITENS: Item[] = [
     id: "kit-iniciante",
     titulo: "Kit Iniciante",
     apoio: "A lista do que comprar para começar",
-    href: LINK_KIT_INICIANTE,
+    href: "",
     icone: "M9 6V4.5h6V6M4 8h16v12H4zM4 13h16M10 13v2h4v-2",
     destaque: true,
+    pergunta: true,
   },
   {
     id: "primeira-replica",
@@ -102,55 +109,111 @@ const ITENS: Item[] = [
         <ul class="flex flex-col gap-3">
           {
             ITENS.map((item) => {
-              const Caixa = item.href ? "a" : "div";
-              return (
-                <li>
-                  <Caixa
-                    href={item.href || undefined}
-                    data-biolink={item.href ? item.id : undefined}
+              const ativo = Boolean(item.href) || item.pergunta;
+              const Caixa = item.pergunta ? "summary" : item.href ? "a" : "div";
+              const cartao = (
+                <Caixa
+                  href={item.href || undefined}
+                  data-biolink={ativo ? item.id : undefined}
+                  class:list={[
+                    "flex min-h-[76px] items-center gap-4 border-2 px-4 py-3",
+                    item.destaque ? "border-latao bg-papel-2" : "border-borda-forte bg-papel",
+                    ativo && "transition hover:-translate-y-0.5 hover:border-oliva-300 hover:bg-papel-2",
+                    item.pergunta && "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+                  ]}
+                >
+                  <span
                     class:list={[
-                      "flex min-h-[76px] items-center gap-4 border-2 px-4 py-3",
-                      item.destaque ? "border-latao bg-papel-2" : "border-borda-forte bg-papel",
-                      item.href && "transition hover:-translate-y-0.5 hover:border-oliva-300 hover:bg-papel-2",
+                      "flex h-12 w-12 shrink-0 items-center justify-center text-fundo",
+                      item.destaque ? "bg-latao" : "bg-oliva-300",
                     ]}
                   >
+                    <svg
+                      viewBox="0 0 24 24"
+                      class="h-7 w-7"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d={item.icone} />
+                    </svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-display text-xl font-bold uppercase leading-tight text-tinta">
+                      {item.titulo}
+                    </span>
+                    <span class="mt-1 block text-sm leading-snug text-texto-2">{item.apoio}</span>
+                  </span>
+                  {ativo ? (
                     <span
                       class:list={[
-                        "flex h-12 w-12 shrink-0 items-center justify-center text-fundo",
-                        item.destaque ? "bg-latao" : "bg-oliva-300",
+                        "shrink-0 font-display text-2xl text-oliva-300",
+                        item.pergunta && "transition group-open:rotate-90",
                       ]}
+                      aria-hidden="true"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        class="h-7 w-7"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d={item.icone} />
-                      </svg>
+                      ›
                     </span>
-                    <span class="min-w-0 flex-1">
-                      <span class="block font-display text-xl font-bold uppercase leading-tight text-tinta">
-                        {item.titulo}
-                      </span>
-                      <span class="mt-1 block text-sm leading-snug text-texto-2">{item.apoio}</span>
+                  ) : (
+                    <span class="shrink-0 border border-latao px-2 py-1 font-dado text-xs uppercase text-latao">
+                      Em breve
                     </span>
-                    {
-                      item.href ? (
-                        <span class="shrink-0 font-display text-2xl text-oliva-300" aria-hidden="true">
-                          ›
-                        </span>
-                      ) : (
-                        <span class="shrink-0 border border-latao px-2 py-1 font-dado text-xs uppercase text-latao">
-                          Em breve
-                        </span>
-                      )
-                    }
-                  </Caixa>
+                  )}
+                </Caixa>
+              );
+
+              if (!item.pergunta) return <li>{cartao}</li>;
+
+              return (
+                <li>
+                  <details class="group">
+                    {cartao}
+                    <div class="border-2 border-t-0 border-latao bg-papel px-3 pb-3 pt-4">
+                      <p class="text-center font-display text-lg font-bold uppercase text-tinta">
+                        O que você busca?
+                      </p>
+                      <ul class="mt-3 flex flex-col gap-2">
+                        {KITS.map((kit) => {
+                          const Opcao = kit.href ? "a" : "div";
+                          return (
+                            <li>
+                              <Opcao
+                                href={kit.href || undefined}
+                                rel={kit.href.startsWith("http") ? "sponsored noopener" : undefined}
+                                data-biolink={kit.href ? kit.id : undefined}
+                                class:list={[
+                                  "flex min-h-[64px] items-center gap-3 border-2 border-borda-forte bg-papel-2 px-3 py-2",
+                                  kit.href && "transition hover:border-oliva-300",
+                                ]}
+                              >
+                                <span class="min-w-0 flex-1">
+                                  <span class="block font-display text-lg font-bold uppercase leading-tight text-tinta">
+                                    {kit.titulo}
+                                  </span>
+                                  <span class="mt-0.5 block text-sm leading-snug text-texto-2">{kit.apoio}</span>
+                                </span>
+                                {kit.href ? (
+                                  <span class="shrink-0 font-display text-2xl text-oliva-300" aria-hidden="true">
+                                    ›
+                                  </span>
+                                ) : (
+                                  <span class="shrink-0 border border-latao px-2 py-1 font-dado text-xs uppercase text-latao">
+                                    Em breve
+                                  </span>
+                                )}
+                              </Opcao>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <p class="mt-3 text-center text-sm leading-snug text-texto-2">
+                        Em qualquer kit, não economize na proteção dos olhos.
+                      </p>
+                    </div>
+                  </details>
                 </li>
               );
             })
@@ -181,8 +244,10 @@ const ITENS: Item[] = [
 <script>
   declare const gtag: (...args: unknown[]) => void;
 
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-biolink]")) {
+  for (const link of document.querySelectorAll<HTMLElement>("[data-biolink]")) {
     link.addEventListener("click", () => {
+      // No Kit Iniciante, só conta quando a pergunta abre (não quando fecha).
+      if (link.tagName === "SUMMARY" && link.closest("details")?.open) return;
       if (typeof gtag === "function") gtag("event", "biolink_click", { destino: link.dataset.biolink });
     });
   }
