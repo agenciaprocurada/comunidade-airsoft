@@ -47,7 +47,7 @@ const FORA_DO_SITEMAP = [
  */
 // `/convite` guarda os links exclusivos de evento fechado: anunciar
 // isso num sitemap publico seria entregar a chave de porta em porta.
-const RAMOS_FORA_DO_SITEMAP = ['/conta', '/convite', '/termos-evento', '/assinar', '/participantes', '/gestao'];
+const RAMOS_FORA_DO_SITEMAP = ['/kit-iniciante', '/conta', '/convite', '/termos-evento', '/assinar', '/participantes', '/gestao'];
 
 // https://astro.build/config
 export default defineConfig({

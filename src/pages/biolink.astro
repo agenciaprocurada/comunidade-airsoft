@@ -12,13 +12,7 @@ import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Logo from "../components/Logo.astro";
 import perfil from "../assets/biolink-perfil.webp";
-
-/** Cole em `href` o endereço da lista de cada kit. Vazio = "Em breve". */
-const KITS: { id: string; titulo: string; apoio: string; href: string }[] = [
-  { id: "kit-economico", titulo: "Kit Econômico", apoio: "Menor custo para começar", href: "" },
-  { id: "kit-custo-beneficio", titulo: "Kit Melhor Custo-Benefício", apoio: "Equilíbrio entre preço e qualidade", href: "" },
-  { id: "kit-qualidade", titulo: "Kit Qualidade", apoio: "Maior custo, foco em qualidade", href: "" },
-];
+import { KITS } from "../lib/kits";
 
 interface Item {
   id: string;
@@ -177,17 +171,12 @@ const ITENS: Item[] = [
                       </p>
                       <ul class="mt-3 flex flex-col gap-2">
                         {KITS.map((kit) => {
-                          const Opcao = kit.href ? "a" : "div";
                           return (
                             <li>
-                              <Opcao
-                                href={kit.href || undefined}
-                                rel={kit.href.startsWith("http") ? "sponsored noopener" : undefined}
-                                data-biolink={kit.href ? kit.id : undefined}
-                                class:list={[
-                                  "flex min-h-[64px] items-center gap-3 border-2 border-borda-forte bg-papel-2 px-3 py-2",
-                                  kit.href && "transition hover:border-oliva-300",
-                                ]}
+                              <a
+                                href={`/kit-iniciante/${kit.slug}`}
+                                data-biolink={`kit-${kit.slug}`}
+                                class="flex min-h-[64px] items-center gap-3 border-2 border-borda-forte bg-papel-2 px-3 py-2 transition hover:border-oliva-300"
                               >
                                 <span class="min-w-0 flex-1">
                                   <span class="block font-display text-lg font-bold uppercase leading-tight text-tinta">
@@ -195,16 +184,10 @@ const ITENS: Item[] = [
                                   </span>
                                   <span class="mt-0.5 block text-sm leading-snug text-texto-2">{kit.apoio}</span>
                                 </span>
-                                {kit.href ? (
-                                  <span class="shrink-0 font-display text-2xl text-oliva-300" aria-hidden="true">
-                                    ›
-                                  </span>
-                                ) : (
-                                  <span class="shrink-0 border border-latao px-2 py-1 font-dado text-xs uppercase text-latao">
-                                    Em breve
-                                  </span>
-                                )}
-                              </Opcao>
+                                <span class="shrink-0 font-display text-2xl text-oliva-300" aria-hidden="true">
+                                  ›
+                                </span>
+                              </a>
                             </li>
                           );
                         })}
