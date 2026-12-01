@@ -1,0 +1,15 @@
+.git
+.vercel
+.astro
+.env
+.env.*
+AGENTS.md
+CLAUDE.md
+node_modules
+dist
+videos
+_uploads
+.artifacts
+.impeccable
+.vscode
+tests

@@ -1,0 +1,114 @@
+---
+import { ordenarOfertas, type Oferta } from "../lib/achados";
+
+interface Props {
+  nome: string;
+  ofertas: Oferta[];
+  /** A mesma oferta usada para mostrar o preço em destaque no card. */
+  ofertaInicialId?: string;
+}
+
+const { nome, ofertas, ofertaInicialId } = Astro.props;
+const ordenadas = ordenarOfertas(ofertas);
+const inicial = ordenadas.findIndex((o) => o.id === ofertaInicialId);
+const dados = JSON.stringify({
+  nome,
+  inicial: inicial < 0 ? 0 : inicial,
+  ofertas: ordenadas.map(({ loja, url, preco }) => ({ loja, url, preco })),
+});
+---
+
+{ordenadas.length > 0 && (
+  <button
+    type="button"
+    class="achado-share-trigger"
+    data-achado-compartilhar={dados}
+    aria-label={`Compartilhar ${nome}`}
+    aria-haspopup="dialog"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
+    </svg>
+    Compartilhar
+  </button>
+)}
+
+<script>
+  import "../scripts/compartilhar-achado";
+</script>
+
+<style>
+  .achado-share-trigger {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border: 1px solid var(--color-borda-forte);
+    background: #fff;
+    padding: 0.65rem 0.5rem;
+    color: var(--color-oliva-700);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .achado-share-trigger svg { flex-shrink: 0; }
+  .achado-share-trigger:hover { border-color: var(--color-oliva-500); background: var(--color-oliva-100); }
+  .achado-share-trigger:focus-visible { outline: 2px solid var(--color-oliva-500); outline-offset: 3px; }
+  @container (max-width: 384px) { .achado-share-trigger svg { display: none; } }
+</style>
+
+{/* O diálogo é criado uma vez pelo script, fora dos links e dos carrosséis. */}
+<style is:global>
+  dialog.achado-share-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(36rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    border: 1px solid var(--color-borda-forte);
+    background: #fff;
+    padding: 0;
+    color: var(--color-oliva-900);
+    color-scheme: light;
+    font-size: 14px;
+    box-shadow: 0 18px 70px color-mix(in srgb, var(--color-oliva-900) 40%, transparent);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  dialog.achado-share-dialog:not([open]) { display: none; }
+  dialog.achado-share-dialog::backdrop { background: color-mix(in srgb, var(--color-oliva-900) 78%, transparent); }
+  .achado-share-dialog .achado-share-content { padding: clamp(1rem, 4vw, 1.5rem); }
+  .achado-share-dialog .achado-share-header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-oliva-100); padding-bottom: 0.8rem; }
+  .achado-share-dialog .achado-share-title { margin: 0; font-family: var(--font-display, inherit); font-size: 24px; font-weight: 700; text-transform: uppercase; line-height: 1.15; }
+  .achado-share-dialog .achado-share-product { margin: 0.5rem 0 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
+  .achado-share-dialog .achado-share-close { display: grid; min-width: 44px; min-height: 44px; flex-shrink: 0; place-items: center; border: 1px solid var(--color-oliva-100); background: #fff; color: var(--color-oliva-700); font-size: 26px; cursor: pointer; }
+  .achado-share-dialog .achado-share-description { margin: 1rem 0; color: var(--color-oliva-700); line-height: 1.5; }
+  .achado-share-dialog .achado-share-store { margin-bottom: 1rem; }
+  .achado-share-dialog .achado-share-label { display: block; margin-bottom: 0.4rem; font-size: 14px; font-weight: 600; }
+  .achado-share-dialog select,
+  .achado-share-dialog textarea { display: block; box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; border: 1px solid var(--color-borda-forte); border-radius: 0; background: #fff; padding: 0.75rem; color: var(--color-oliva-900); font: inherit; font-size: 14px; line-height: 1.5; }
+  .achado-share-dialog select { min-height: 44px; }
+  .achado-share-dialog textarea { min-height: 14rem; max-height: 45dvh; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .achado-share-dialog .achado-share-single-store { margin: 0 0 0.8rem; color: var(--color-oliva-700); }
+  .achado-share-dialog .achado-share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; }
+  .achado-share-dialog .achado-share-action { display: flex; min-width: 0; min-height: 44px; align-items: center; justify-content: center; border: 1px solid var(--color-oliva-700); padding: 0.7rem 0.5rem; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
+  .achado-share-dialog .achado-share-copy { background: var(--color-oliva-700); color: #fff; }
+  .achado-share-dialog .achado-share-copy:hover { background: var(--color-oliva-900); }
+  .achado-share-dialog .achado-share-whatsapp { background: var(--color-oliva-100); color: var(--color-oliva-900); }
+  .achado-share-dialog .achado-share-whatsapp:hover { background: var(--color-oliva-300); }
+  .achado-share-dialog .achado-share-action:disabled { cursor: wait; opacity: 0.65; }
+  .achado-share-dialog .achado-share-status { min-height: 1.5em; margin: 0.65rem 0 0; color: var(--color-oliva-700); font-size: 14px; line-height: 1.5; }
+  .achado-share-dialog .achado-share-note { margin: 0.5rem 0 0; color: var(--color-oliva-700); font-size: 13px; line-height: 1.5; }
+  .achado-share-dialog :is(button, a, select, textarea):focus-visible { outline: 2px solid var(--color-oliva-500); outline-offset: 3px; }
+  .achado-share-dialog [hidden] { display: none; }
+  @media (max-width: 360px) { .achado-share-dialog .achado-share-actions { grid-template-columns: minmax(0, 1fr); } }
+</style>

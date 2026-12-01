@@ -39,6 +39,7 @@ import {
   ordenarOfertas,
   type Achado,
 } from "../lib/achados";
+import CompartilharAchado from "./CompartilharAchado.astro";
 
 interface Props {
   achados: Achado[];
@@ -83,9 +84,10 @@ const visiveis = new Set(embaralhar(achados).slice(0, CARROSSEL_MOSTRA).map((a) 
                 : 0;
             return (
               <li class="w-[42%] shrink-0 snap-start @sm:w-[30%] @3xl:w-[19%]" hidden={!visiveis.has(a.id)}>
+                <div class="flex h-full flex-col bg-white shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-shadow hover:shadow-[0_6px_16px_rgba(0,0,0,0.18)]">
                 <a
                   {...linkAfiliado(o.url)}
-                  class="group flex h-full flex-col bg-white !text-[#1f2a19] !no-underline shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition-shadow hover:shadow-[0_6px_16px_rgba(0,0,0,0.18)]"
+                  class="group flex flex-1 flex-col bg-white !text-[#1f2a19] !no-underline"
                 >
                   <div class="relative aspect-square w-full overflow-hidden bg-white p-2">
                     <span
@@ -118,6 +120,10 @@ const visiveis = new Set(embaralhar(achados).slice(0, CARROSSEL_MOSTRA).map((a) 
                     <p class="mt-auto pt-2 text-[12px] text-[#6b7460]">{EM_LOJA[o.loja]}</p>
                   </div>
                 </a>
+                <div class="border-t border-[#eef1e6] p-2">
+                  <CompartilharAchado nome={a.nome} ofertas={a.achado_ofertas} ofertaInicialId={o.id} />
+                </div>
+                </div>
               </li>
             );
           })}
