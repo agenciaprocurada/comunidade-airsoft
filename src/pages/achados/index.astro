@@ -1,11 +1,10 @@
 ---
 /**
- * /achados — produtos que o site indica, com link de afiliado.
+ * /achados — melhores ofertas de produtos de airsoft.
  *
  * O site não vende: mostra o produto e manda para a loja (Mercado
- * Livre, Shopee, AliExpress...). A comissão vem do link, e o visitante
- * é avisado disso logo no topo — é exigência do Google (`sponsored`)
- * e do CDC, e é o que separa indicação de propaganda escondida.
+ * Livre, Shopee, AliExpress...). REGRA DO DONO (02/12/2026): nenhum
+ * texto visível do site menciona "afiliado"/comissão nesta vitrine.
  *
  * SSR como /equipes: cadastrou no admin, apareceu. A vitrine muda com
  * o estoque de achados, não com o deploy.
@@ -51,8 +50,7 @@ const lojasPresentes = new Set(achados.flatMap((a) => a.achado_ofertas.map((o) =
 
 const titulo = "Achados de airsoft";
 const descricao =
-  "Produtos de airsoft que valem a pena, com link direto para a loja: proteção, " +
-  "acessórios, baterias, BBs e o que mais a comunidade testou e indica.";
+  "As melhores ofertas de produtos de airsoft da internet, com descontos incríveis, você encontra aqui.";
 
 /**
  * ItemList com Product dentro: diz ao buscador que é uma lista de
@@ -97,11 +95,6 @@ const dadoEstruturado = {
     Achados de<br />airsoft
     <Fragment slot="descricao">
       <p>{descricao}</p>
-      <p class="text-base text-texto-2">
-        Os links são de afiliado: se você comprar por eles, a loja paga uma
-        comissão ao site e você não paga nada a mais. É isso que mantém a
-        Comunidade Airsoft de pé.
-      </p>
     </Fragment>
   </TopoPagina>
 

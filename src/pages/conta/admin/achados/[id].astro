@@ -241,7 +241,7 @@ const formatarData = (iso: string | null | undefined) =>
 <Conta
   titulo={titulo}
   descricao={novo ? "Cadastrar um produto indicado." : "Editar um produto indicado."}
-  resumo={novo ? "Preencha o produto e cole o link de afiliado de cada loja em que ele está." : undefined}
+  resumo={novo ? "Preencha o produto e cole o link de cada loja em que ele está." : undefined}
 >
   {
     achado && (
@@ -376,7 +376,7 @@ const formatarData = (iso: string | null | undefined) =>
                     id={`url_${loja}`}
                     name={`url_${loja}`}
                     value={valor(`url_${loja}`, o?.url)}
-                    placeholder="Link de afiliado"
+                    placeholder="Link da loja"
                     aria-invalid={erroDe[`url_${loja}`] ? "true" : undefined}
                     class={erroDe[`url_${loja}`] ? ENTRADA_INVALIDA : ENTRADA}
                   />
