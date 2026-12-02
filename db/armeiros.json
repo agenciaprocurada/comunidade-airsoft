@@ -24275,5 +24275,34 @@
     },
     "fonte": "https://docs.google.com/spreadsheets/d/1hriuyfck09NBGBLekenIwZSWRahooBGl2Ofesyxjq9E (planilha comunitaria, coletada em 29/08/2026)",
     "status": "publicado"
+  },
+  {
+    "id": "vini-rocky-sao-leopoldo",
+    "nome": "Vini Rocky",
+    "descricao": "Manutenção preventiva e preparação de réplicas. Atende AEG, GBB, GBBR e sniper. Somente presencial.",
+    "tipo": "autonomo",
+    "uf": "RS",
+    "cidade": "São Leopoldo",
+    "cidade_slug": "sao-leopoldo",
+    "endereco_publico": false,
+    "atende_presencial": true,
+    "atende_envio": false,
+    "plataformas": [
+      "aeg",
+      "gbb",
+      "gbbr"
+    ],
+    "gearboxes": [],
+    "servicos": [
+      "manutencao"
+    ],
+    "observacoes": "Também atende réplicas sniper. Faz manutenção preventiva e preparação. Atende somente presencialmente, não recebe por envio.",
+    "confianca": "media",
+    "verificado": false,
+    "contato": {
+      "whatsapp": "51994137076"
+    },
+    "fonte": "Cadastro informado pelo dono da Comunidade Airsoft em 01/12/2026",
+    "status": "publicado"
   }
 ]
