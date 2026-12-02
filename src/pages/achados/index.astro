@@ -33,11 +33,15 @@ const { supabase } = Astro.locals;
 /** Quantos a vitrine mostra de uma vez. */
 const TETO = 200;
 
+// A sincronização em lote pode empatar atualizado_em entre vários produtos.
+// Os desempates mantêm os mais novos no topo e a ordem estável entre consultas.
 const { data: bruto, error } = await supabase
   .from("achados")
   .select(COLUNAS_ACHADO)
   .eq("status", "publicado")
   .order("atualizado_em", { ascending: false })
+  .order("criado_em", { ascending: false })
+  .order("id", { ascending: false })
   .limit(TETO)
   .returns<Achado[]>();
 
