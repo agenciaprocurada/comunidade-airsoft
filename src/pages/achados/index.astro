@@ -33,12 +33,17 @@ const { supabase } = Astro.locals;
 /** Quantos a vitrine mostra de uma vez. */
 const TETO = 200;
 
+// O prazo conta do cadastro; sincronizar ou editar não renova a exibição.
+const DIAS_VISIVEIS = 7;
+const criadoDesde = new Date(Date.now() - DIAS_VISIVEIS * 86_400_000).toISOString();
+
 // A sincronização em lote pode empatar atualizado_em entre vários produtos.
 // Os desempates mantêm os mais novos no topo e a ordem estável entre consultas.
 const { data: bruto, error } = await supabase
   .from("achados")
   .select(COLUNAS_ACHADO)
   .eq("status", "publicado")
+  .gte("criado_em", criadoDesde)
   .order("atualizado_em", { ascending: false })
   .order("criado_em", { ascending: false })
   .order("id", { ascending: false })
@@ -91,7 +96,7 @@ const dadoEstruturado = {
     trilha={[{ texto: "Achados" }]}
     dados={[
       { icone: "caixa", texto: `${achados.length} ${achados.length === 1 ? "produto" : "produtos"}` },
-      { icone: "selo", texto: "Escolhidos a dedo" },
+      { icone: "selo", texto: `Últimos ${DIAS_VISIVEIS} dias` },
     ]}
     codigo="09"
   >
@@ -105,13 +110,13 @@ const dadoEstruturado = {
     {
       achados.length === 0 ? (
         <section class="moldura-tatica mt-6 border border-borda bg-papel p-8 md:p-10">
-          <p class="rotulo">Em preparação</p>
+          <p class="rotulo">Acompanhe as novidades</p>
           <h2 class="mt-3 font-display text-2xl font-bold uppercase md:text-3xl">
-            Os primeiros achados estão chegando
+            Novos achados em breve
           </h2>
           <p class="mt-4 max-w-[62ch] leading-relaxed text-texto-2">
-            Estamos separando o que vale a pena indicar. Enquanto isso, o
-            diretório de lojas mostra onde comprar na sua cidade.
+            No momento não há produtos dos últimos {DIAS_VISIVEIS} dias nesta página.
+            Enquanto isso, o diretório de lojas mostra onde comprar na sua cidade.
           </p>
           <div class="mt-7">
             <Botao href="/lojas">Ver onde comprar</Botao>
