@@ -23,6 +23,13 @@ export const APOIADORES: Apoiador[] = [
   // { slug: "loja-exemplo", nome: "Loja Exemplo", site: "https://lojaexemplo.com.br" },
 ];
 
+/**
+ * Chave da chamada "Quer ser parceiro?". Desligada em 04/12/2026 a pedido do
+ * dono, de forma momentânea: para religar, troque para `true`. Com a chamada
+ * desligada e a lista vazia, a faixa de apoiadores inteira some das páginas.
+ */
+export const MOSTRAR_CHAMADA_PARCERIA = false;
+
 /** Para onde vai quem quer ser parceiro: WhatsApp, só os dígitos com DDD. */
 export const WHATSAPP_PARCERIA = "51998607446";
 

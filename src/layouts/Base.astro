@@ -4,6 +4,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import ChamadaWhatsApp from "../components/ChamadaWhatsApp.astro";
 import Apoiadores from "../components/Apoiadores.astro";
+import { APOIADORES, MOSTRAR_CHAMADA_PARCERIA } from "../lib/apoiadores";
 import { organizacao, website } from "../lib/entidade";
 
 interface ImagemSocial {
@@ -92,7 +93,10 @@ const comChamadaWhatsApp = !semCasca && !semConviteWhatsApp && !Astro.url.pathna
  * da área logada — quem está gerenciando a própria conta não é público
  * de parceiro.
  */
-const comApoiadores = !semCasca && !Astro.url.pathname.startsWith("/conta");
+const comApoiadores =
+  !semCasca &&
+  !Astro.url.pathname.startsWith("/conta") &&
+  (APOIADORES.length > 0 || MOSTRAR_CHAMADA_PARCERIA);
 ---
 
 <!doctype html>
