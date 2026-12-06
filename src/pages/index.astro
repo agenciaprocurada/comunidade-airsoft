@@ -84,7 +84,7 @@ const navegacao = {
 
 
     {/* O mesmo carrossel dos guias e das fichas — um visual só para manter. */}
-    {achados.length > 0 && <section id="achados" class="deals-section" aria-label="Últimos achadinhos"><div class="wrap"><CarrosselAchados achados={achados} posicao="home" titulo="Últimos achadinhos" /></div></section>}
+    <section id="achados" class="deals-section" aria-label="Últimos achadinhos" data-carrossel-container hidden={achados.length === 0}><div class="wrap"><CarrosselAchados achados={achados} posicao="home" titulo="Últimos achadinhos" /></div></section>
 
     <section id="encontre-seu-campo" class="finder-section" aria-labelledby="finder-title">
       <div class="wrap finder">

@@ -1,0 +1,30 @@
+---
+import CarrosselAchados from "../../../components/CarrosselAchados.astro";
+import { COLUNAS_ACHADO, loteDoDia, type Achado } from "../../../lib/achados";
+
+export const prerender = false;
+export const partial = true;
+
+Astro.response.headers.set("Cache-Control", "no-store");
+Astro.response.headers.set("X-Robots-Tag", "noindex, nofollow");
+Astro.response.headers.set("X-Content-Type-Options", "nosniff");
+
+const { data, error } = await Astro.locals.supabase
+  .from("achados")
+  .select(COLUNAS_ACHADO)
+  .eq("status", "publicado")
+  .gte("criado_em", new Date(Date.now() - 7 * 86_400_000).toISOString())
+  .order("atualizado_em", { ascending: false })
+  .order("criado_em", { ascending: false })
+  .order("id", { ascending: false })
+  .limit(60)
+  .returns<Achado[]>();
+
+// Uma falha não deve apagar o último lote bom que o visitante já está vendo.
+if (error) Astro.response.status = 503;
+const achados = loteDoDia(data ?? []);
+---
+
+<div data-vitrine-carregada={error ? "false" : "true"}>
+  <CarrosselAchados achados={achados} posicao="vitrine" />
+</div>
