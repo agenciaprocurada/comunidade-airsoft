@@ -115,7 +115,23 @@ begin
     do update set nome = excluded.nome,
                   imagem_url = coalesce(excluded.imagem_url, public.achados.imagem_url),
                   status = 'publicado'
+    where public.achados.nome is distinct from excluded.nome
+       or public.achados.imagem_url is distinct from coalesce(excluded.imagem_url, public.achados.imagem_url)
+       or public.achados.status is distinct from 'publicado'
+       or not exists (
+         select 1 from public.achado_ofertas o
+         where o.achado_id = public.achados.id and o.loja = 'mercadolivre'
+           and o.url is not distinct from v_url
+           and o.preco is not distinct from round(v_preco, 2)
+           and o.preco_cheio is not distinct from round(v_cheio, 2)
+       )
     returning id into v_id;
+
+    -- ON CONFLICT sem mudança não retorna linha, mas a oferta ainda é processada.
+    if v_id is null then
+      select id into v_id from public.achados
+      where origem = 'katachados' and origem_ref = v_ref;
+    end if;
 
     insert into public.achado_ofertas (achado_id, loja, url, preco, preco_cheio, preco_visto_em)
     values (v_id, 'mercadolivre', v_url, round(v_preco, 2), round(v_cheio, 2), v_hoje)

@@ -193,18 +193,20 @@ export const CARROSSEL_MOSTRA = 5;
 export const CARROSSEL_LOTE = 30;
 
 /**
- * O lote é "o último dia": todos os produtos cadastrados no dia do
- * cadastro mais recente (até CARROSSEL_LOTE). Não "as últimas 24 horas" — num dia sem
- * cadastro o carrossel ficaria vazio. O dia é o de São Paulo, porque
+ * O lote é "o último dia": produtos alterados ou republicados no dia da
+ * mudança mais recente (até CARROSSEL_LOTE). Sincronizar sem mudar o
+ * conteúdo não altera atualizado_em. Não "as últimas 24 horas" — num dia sem
+ * mudança o carrossel ficaria vazio. O dia é o de São Paulo, porque
  * uma leva às 23h30 não pode virar dois dias por causa do UTC.
  *
+ * O cadastro original continua intacto para o prazo de sete dias da vitrine.
  * Com menos de CARROSSEL_MOSTRA no dia, completa com os anteriores:
  * carrossel de dois cards parece defeito.
  *
  * Quem sorteia os 5 que aparecem é o navegador (CarrosselAchados),
  * a cada visita. A página só carrega o lote.
  *
- * `lista` chega ordenada do mais recente para o mais antigo.
+ * `lista` chega por atualizado_em, criado_em e id, todos decrescentes.
  */
 export function loteDoDia(lista: Achado[], max = CARROSSEL_LOTE, min = CARROSSEL_MOSTRA): Achado[] {
   const comOferta = lista.filter((a) => a.achado_ofertas.length > 0);
@@ -212,9 +214,9 @@ export function loteDoDia(lista: Achado[], max = CARROSSEL_LOTE, min = CARROSSEL
 
   const dia = (iso: string) =>
     new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const ultimoDia = dia(comOferta[0].criado_em);
+  const ultimoDia = dia(comOferta[0].atualizado_em);
 
-  const doDia = comOferta.filter((a) => dia(a.criado_em) === ultimoDia).slice(0, max);
+  const doDia = comOferta.filter((a) => dia(a.atualizado_em) === ultimoDia).slice(0, max);
   if (doDia.length >= min) return doDia;
 
   const resto = comOferta.filter((a) => !doDia.includes(a));
@@ -248,7 +250,10 @@ export async function loteAchados(supabase: { from: (t: string) => any }): Promi
     .from("achados")
     .select(COLUNAS_ACHADO)
     .eq("status", "publicado")
+    .gte("criado_em", new Date(Date.now() - 7 * 86_400_000).toISOString())
+    .order("atualizado_em", { ascending: false })
     .order("criado_em", { ascending: false })
+    .order("id", { ascending: false })
     .limit(CARROSSEL_LOTE * 2);
   if (error) {
     console.error("Falha ao carregar os achados:", error);

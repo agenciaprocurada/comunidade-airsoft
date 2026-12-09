@@ -4,9 +4,8 @@
  *
  * Essas páginas são estáticas de propósito (cache de CDN, Core Web
  * Vitals). Por isso o lote entra no HTML na hora do build e só muda no
- * próximo deploy; o sorteio dos 5 que aparecem é feito no navegador, a
- * cada visita. A vitrine /achados continua viva: lá o cadastro aparece
- * na hora.
+ * próximo deploy. No navegador, o carrossel renova esse lote pelo endpoint
+ * público e sorteia os 5 que aparecem. A vitrine /achados também é dinâmica.
  *
  * Mesma ANON key do diretório (campos-supabase.ts): a RLS só devolve
  * `status = 'publicado'`, então rascunho não vaza por esquecimento.
@@ -32,7 +31,8 @@ export async function carregarLoteAchados(): Promise<Achado[]> {
     const params = new URLSearchParams({
       select: COLUNAS_ACHADO,
       status: "eq.publicado",
-      order: "criado_em.desc",
+      criado_em: `gte.${new Date(Date.now() - 7 * 86_400_000).toISOString()}`,
+      order: "atualizado_em.desc,criado_em.desc,id.desc",
       limit: String(CARROSSEL_LOTE * 2),
     });
     const resposta = await fetch(`${URL_BASE}/rest/v1/achados?${params}`, {
