@@ -1,6 +1,6 @@
 ---
 import CarrosselAchados from "../../../components/CarrosselAchados.astro";
-import { COLUNAS_ACHADO, loteDoDia, type Achado } from "../../../lib/achados";
+import { COLUNAS_ACHADO, filtroVigenciaAchados, loteDoDia, type Achado } from "../../../lib/achados";
 
 export const prerender = false;
 export const partial = true;
@@ -13,7 +13,7 @@ const { data, error } = await Astro.locals.supabase
   .from("achados")
   .select(COLUNAS_ACHADO)
   .eq("status", "publicado")
-  .gte("criado_em", new Date(Date.now() - 7 * 86_400_000).toISOString())
+  .or(filtroVigenciaAchados())
   .order("atualizado_em", { ascending: false })
   .order("criado_em", { ascending: false })
   .order("id", { ascending: false })

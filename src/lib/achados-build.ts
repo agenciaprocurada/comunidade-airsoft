@@ -14,7 +14,7 @@
  * A faixa é vitrine secundária; publicar o site sem ela é melhor do que
  * não publicar. Some da home e avisa no log.
  */
-import { CARROSSEL_LOTE, COLUNAS_ACHADO, loteDoDia, type Achado } from "./achados";
+import { CARROSSEL_LOTE, COLUNAS_ACHADO, filtroVigenciaAchados, loteDoDia, type Achado } from "./achados";
 
 const URL_BASE = import.meta.env.SUPABASE_URL ?? process.env.SUPABASE_URL;
 const CHAVE = import.meta.env.SUPABASE_ANON_KEY ?? process.env.SUPABASE_ANON_KEY;
@@ -31,7 +31,7 @@ export async function carregarLoteAchados(): Promise<Achado[]> {
     const params = new URLSearchParams({
       select: COLUNAS_ACHADO,
       status: "eq.publicado",
-      criado_em: `gte.${new Date(Date.now() - 7 * 86_400_000).toISOString()}`,
+      or: `(${filtroVigenciaAchados()})`,
       order: "atualizado_em.desc,criado_em.desc,id.desc",
       limit: String(CARROSSEL_LOTE * 2),
     });

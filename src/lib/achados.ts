@@ -67,6 +67,18 @@ export const COLUNAS_ACHADO =
   "achado_ofertas(id,loja,url,preco,preco_cheio,preco_visto_em)";
 
 /**
+ * Manuais ficam cinco dias desde o cadastro. Automáticos publicados seguem
+ * a vigência da última captura no snapshot do Katachados (cinco dias),
+ * removidos no próximo cron de sincronização, a cada dez minutos.
+ * Republicar preserva criado_em; atualizado_em não mede a idade da captura.
+ * Este OR deve acompanhar sempre o filtro separado de status publicado.
+ */
+export function filtroVigenciaAchados(agora = Date.now()): string {
+  const criadoDesde = new Date(agora - 5 * 86_400_000).toISOString();
+  return `origem.eq.katachados,criado_em.gte.${criadoDesde}`;
+}
+
+/**
  * Ofertas na ordem das lojas, e não na ordem em que foram cadastradas
  * — o card mostra sempre Mercado Livre primeiro, depois Shopee etc.
  */
@@ -199,7 +211,8 @@ export const CARROSSEL_LOTE = 30;
  * mudança o carrossel ficaria vazio. O dia é o de São Paulo, porque
  * uma leva às 23h30 não pode virar dois dias por causa do UTC.
  *
- * O cadastro original continua intacto para o prazo de sete dias da vitrine.
+ * O cadastro original continua intacto: manuais têm prazo de cinco dias;
+ * automáticos seguem a vigência do snapshot, sem renovar a primeira data.
  * Com menos de CARROSSEL_MOSTRA no dia, completa com os anteriores:
  * carrossel de dois cards parece defeito.
  *
@@ -250,7 +263,7 @@ export async function loteAchados(supabase: { from: (t: string) => any }): Promi
     .from("achados")
     .select(COLUNAS_ACHADO)
     .eq("status", "publicado")
-    .gte("criado_em", new Date(Date.now() - 7 * 86_400_000).toISOString())
+    .or(filtroVigenciaAchados())
     .order("atualizado_em", { ascending: false })
     .order("criado_em", { ascending: false })
     .order("id", { ascending: false })
