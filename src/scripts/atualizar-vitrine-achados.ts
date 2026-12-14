@@ -38,6 +38,7 @@ async function atualizar() {
     const nova = pagina.querySelector<HTMLElement>("#achados-vitrine");
     if (!nova || nova.dataset.achadosCarregado !== "true" ||
       !/^\d+$/.test(nova.dataset.achadosTotal ?? "") ||
+      nova.querySelectorAll("[data-achado-card]").length !== Number(nova.dataset.achadosTotal) ||
       !nova.dataset.achadosVersao || nova.dataset.achadosVersao === vitrine.dataset.achadosVersao ||
       !vitrine.isConnected || document.visibilityState !== "visible" || emUso(vitrine)) return;
 
@@ -69,6 +70,10 @@ async function atualizar() {
       if (robots) robots.replaceWith(copia);
       else document.head.append(copia);
     } else robots?.remove();
+
+    // Os filtros ficam fora da área substituída e reaplicam seus valores
+    // à nova lista antes de ela ser apresentada ao visitante.
+    document.dispatchEvent(new CustomEvent("achados:atualizada"));
   } catch {
     // Mantém a lista atual em falhas de rede; a próxima consulta tentará de novo.
   } finally { consultando = false; }
