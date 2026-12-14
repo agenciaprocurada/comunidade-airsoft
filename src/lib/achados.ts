@@ -100,16 +100,11 @@ export function formatarPreco(valor: number | null | undefined): string | null {
   return valor == null ? null : REAIS.format(valor);
 }
 
-/**
- * "set/26" — só mês e ano. O dia exato não ajuda o visitante e faz o
- * card parecer mais desatualizado do que é.
- */
-export function mesDoPreco(iso: string | null | undefined): string | null {
+/** Data do preço em DD/MM/AAAA, sem conversão de fuso para o campo date. */
+export function dataDoPreco(iso: string | null | undefined): string | null {
   if (!iso) return null;
-  const [ano, mes] = iso.split("-").map(Number);
-  if (!ano || !mes) return null;
-  const nome = new Date(ano, mes - 1, 1).toLocaleDateString("pt-BR", { month: "short" });
-  return `${nome.replace(".", "")}/${String(ano).slice(2)}`;
+  const partes = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(iso);
+  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : null;
 }
 
 export function diasDesde(iso: string | null | undefined): number | null {

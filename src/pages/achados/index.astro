@@ -9,7 +9,7 @@
  * SSR como /equipes: cadastrou no admin, apareceu. A vitrine muda com
  * o estoque de achados, não com o deploy.
  *
- * Preço é referência com mês: "R$ 189,90 · visto em set/26". O card
+ * Preço é referência com data: "R$ 189,90 · visto em 14/12/2026". O card
  * nunca promete o valor — quem promete é a loja.
  */
 import Base from "../../layouts/Base.astro";
@@ -23,7 +23,7 @@ import {
   filtroVigenciaAchados,
   formatarPreco,
   linkAfiliado,
-  mesDoPreco,
+  dataDoPreco,
   ordenarOfertas,
   type Achado,
 } from "../../lib/achados";
@@ -135,7 +135,7 @@ const dadoEstruturado = {
         <>
           <p class="mt-6 border-b border-borda pb-3 font-dado text-[11px] uppercase tracking-[0.16em] text-oliva-400">
             {achados.length} {achados.length === 1 ? "produto indicado" : "produtos indicados"}
-            <span class="normal-case tracking-normal text-texto-2"> · preço é referência do mês em que foi visto; o valor final é o da loja</span>
+            <span class="normal-case tracking-normal text-texto-2"> · preço é referência da data em que foi visto; o valor final é o da loja</span>
           </p>
 
           {/*
@@ -209,7 +209,7 @@ const dadoEstruturado = {
                     <ul class="mt-auto flex flex-col gap-1.5 pt-3">
                       {ofertas.map((o) => {
                         const p = formatarPreco(o.preco);
-                        const mes = mesDoPreco(o.preco_visto_em);
+                        const data = dataDoPreco(o.preco_visto_em);
                         return (
                           <li>
                             <a
@@ -223,8 +223,8 @@ const dadoEstruturado = {
                               {ofertas.length > 1 && p && <span class="shrink-0 font-dado font-normal opacity-80">{p}</span>}
                             </a>
                             <span class="mt-0.5 block text-[10px] leading-snug text-[#8a9480]">
-                              <span class="md:hidden">{EM_LOJA[o.loja]}{mes && " · "}</span>
-                              {mes && `preço visto ${mes}`}
+                              <span class="md:hidden">{EM_LOJA[o.loja]}{data && " · "}</span>
+                              {data && `preço visto ${data}`}
                             </span>
                           </li>
                         );
