@@ -2,7 +2,7 @@
   <summary class="min-h-11 cursor-pointer py-2 font-display text-sm font-bold uppercase tracking-[0.06em] text-oliva-300">Receber ofertas no WhatsApp</summary>
   <noscript><p class="mt-3 text-sm text-texto-2">Ative o JavaScript para cadastrar um alerta de ofertas.</p></noscript>
   <div data-radar-conteudo hidden>
-    <p class="mt-2 text-sm text-texto-2">Receba novas ofertas e quedas de preço que correspondam à sua busca. Cadastre a busca, abra o WhatsApp e envie a mensagem de confirmação. O alerta só será ativado após recebermos essa confirmação.</p>
+    <p class="mt-2 text-sm text-texto-2">Cadastre sua busca para receber novas ofertas e quedas de preço que correspondam aos produtos que você procura.</p>
     <p class="mt-2 text-xs text-texto-2">Até 3 alertas por dia, das 8h às 20h, no horário de Brasília.</p>
     <form data-radar-form method="post" action="/achados" class="mt-4" novalidate>
       <div class="grid min-w-0 gap-3 md:grid-cols-2">
@@ -22,19 +22,17 @@
         <span>Quero receber ofertas relacionadas a esta busca no meu WhatsApp. Posso cancelar enviando <strong>PARAR</strong>.</span>
       </label>
       <p data-radar-erro role="alert" class="mt-3 border-l-2 border-oliva-300 bg-oliva-050 px-3 py-2 text-sm text-tinta" hidden></p>
-      <button type="submit" class="mt-3 min-h-11 border border-oliva-500 bg-oliva-500 px-4 py-2 font-display text-sm font-bold uppercase tracking-[0.06em] text-oliva-900 transition-colors hover:bg-oliva-300 disabled:cursor-wait disabled:opacity-50">Criar alerta e confirmar no WhatsApp</button>
+      <button type="submit" class="mt-3 min-h-11 border border-oliva-500 bg-oliva-500 px-4 py-2 font-display text-sm font-bold uppercase tracking-[0.06em] text-oliva-900 transition-colors hover:bg-oliva-300 disabled:cursor-wait disabled:opacity-50">Criar alerta</button>
     </form>
     <div data-radar-resultado class="mt-4" hidden>
       <p data-radar-status role="status" aria-live="polite" aria-atomic="true" tabindex="-1" class="text-sm font-semibold text-tinta"></p>
-      <p data-radar-prazo class="mt-2 text-xs text-texto-2" hidden></p>
-      <a data-radar-confirmar target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center justify-center border border-oliva-500 bg-oliva-500 px-4 py-2 font-display text-sm font-bold uppercase tracking-[0.06em] !text-oliva-900 !no-underline hover:bg-oliva-300" hidden>Abrir WhatsApp para ativar</a>
       <p data-radar-status-erro role="alert" class="mt-2 text-sm text-texto-2" hidden></p>
       <div class="mt-3 flex flex-wrap gap-3">
-        <button data-radar-verificar type="button" class="min-h-11 border border-borda-forte px-4 py-2 text-sm text-tinta hover:border-oliva-500">Verificar confirmação</button>
+        <button data-radar-verificar type="button" class="min-h-11 border border-borda-forte px-4 py-2 text-sm text-tinta hover:border-oliva-500">Ver estado do alerta</button>
         <button data-radar-novo type="button" class="min-h-11 px-3 py-2 text-sm text-texto underline">Criar outro alerta</button>
       </div>
     </div>
-    <p class="mt-3 text-xs leading-relaxed text-texto-2">Usamos seu WhatsApp e sua busca para enviar estes alertas. Esses dados não aparecem publicamente. Cancele enviando <strong>PARAR</strong> no WhatsApp para o mesmo número.</p>
+    <p class="mt-3 text-xs leading-relaxed text-texto-2">Usamos seu WhatsApp e sua busca para enviar estes alertas. Esses dados não aparecem publicamente. Para cancelar, responda <strong>PARAR</strong> a uma mensagem de oferta recebida.</p>
   </div>
 </details>
 

@@ -1,4 +1,4 @@
-import { erroRadar, lerCadastroRadar, lerEstadoRadar, prepararPedidoRadar, RADAR_ENDPOINT, type CadastroRadar, type EstadoRadar } from "../lib/radar-ofertas";
+import { erroRadar, lerAssinaturaRadar, lerEstadoRadar, prepararPedidoRadar, RADAR_ENDPOINT, type AssinaturaRadar, type EstadoRadar } from "../lib/radar-ofertas";
 
 let encerrar: (() => void) | undefined;
 
@@ -16,18 +16,13 @@ function iniciarRadar() {
   const erro = form.querySelector<HTMLElement>("[data-radar-erro]")!;
   const resultado = detalhes.querySelector<HTMLElement>("[data-radar-resultado]")!;
   const status = detalhes.querySelector<HTMLElement>("[data-radar-status]")!;
-  const prazo = detalhes.querySelector<HTMLElement>("[data-radar-prazo]")!;
-  const confirmar = detalhes.querySelector<HTMLAnchorElement>("[data-radar-confirmar]")!;
   const erroStatus = detalhes.querySelector<HTMLElement>("[data-radar-status-erro]")!;
   const verificar = detalhes.querySelector<HTMLButtonElement>("[data-radar-verificar]")!;
   const novo = detalhes.querySelector<HTMLButtonElement>("[data-radar-novo]")!;
   const atalhos = document.querySelectorAll<HTMLButtonElement>("[data-radar-usar-busca]");
   const controle = new AbortController(), { signal } = controle;
-  let cadastro: CadastroRadar | null = null;
-  let estado: EstadoRadar = "aguardando_confirmacao";
+  let assinatura: AssinaturaRadar | null = null;
   let enviando = false, consultando = false;
-  let acompanharAte = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
 
   const mensagem = (elemento: HTMLElement, texto: string) => {
     if (elemento.textContent !== texto) elemento.textContent = texto;
@@ -40,9 +35,9 @@ function iniciarRadar() {
   const ocupar = (valor: boolean) => {
     enviando = valor;
     [produto, telefone, preco, consentimento, enviar, ...atalhos].forEach(campo => { campo.disabled = valor; });
-    enviar.textContent = valor ? "Criando alerta…" : "Criar alerta e confirmar no WhatsApp";
+    enviar.textContent = valor ? "Criando alerta…" : "Criar alerta";
   };
-  async function solicitar(body: object, httpEsperado = 200): Promise<unknown> {
+  async function solicitar(body: object, httpEsperado: number): Promise<unknown> {
     const pedido = new AbortController(), abortar = () => pedido.abort();
     const limite = setTimeout(abortar, 12_000);
     signal.addEventListener("abort", abortar, { once: true });
@@ -50,49 +45,39 @@ function iniciarRadar() {
       const resposta = await fetch(RADAR_ENDPOINT, { method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
         headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), signal: pedido.signal });
       if (!resposta.ok) throw new Error(erroRadar(resposta.status));
-      if (resposta.status !== httpEsperado) throw new Error("Não foi possível confirmar a resposta do Radar. Tente novamente.");
+      if (resposta.status !== httpEsperado) throw new Error("Não foi possível criar ou consultar o alerta. Tente novamente.");
       try { return await resposta.json(); }
-      catch { throw new Error("Não foi possível confirmar a resposta do Radar. Tente novamente."); }
+      catch { throw new Error("Não foi possível criar ou consultar o alerta. Tente novamente."); }
     } finally { clearTimeout(limite); signal.removeEventListener("abort", abortar); }
   }
-  function agendar() {
-    clearTimeout(timer);
-    if (cadastro && !document.hidden && estado === "aguardando_confirmacao" && Date.now() < acompanharAte) {
-      timer = setTimeout(() => { if (Date.now() < acompanharAte) void consultar(); }, 10_000);
-    }
-  }
-  function mostrarEstado() {
+  function mostrarEstado(estado: EstadoRadar) {
     const textos: Record<EstadoRadar, string> = {
-      aguardando_confirmacao: "Aguardando confirmação: abra o WhatsApp e envie a mensagem para ativar o alerta.",
-      ativo: "Alerta ativo. Sua confirmação no WhatsApp foi recebida.",
+      ativo: "Seu alerta está ativo para esta busca.",
       cancelado: "Alerta cancelado. Você pode criar outro quando quiser.",
-      expirado: "Este pedido expirou. Crie um novo alerta para confirmar pelo WhatsApp.",
-      indisponivel: "Não foi possível confirmar o estado do alerta agora. Tente verificar novamente.",
+      expirado: "Este alerta expirou. Você pode criar outro quando quiser.",
+      indisponivel: "Não foi possível consultar o estado do alerta agora. Tente novamente.",
     };
     mensagem(status, textos[estado]);
-    confirmar.hidden = estado !== "aguardando_confirmacao";
-    prazo.hidden = estado !== "aguardando_confirmacao";
-    verificar.hidden = ["cancelado", "expirado"].includes(estado);
   }
   async function consultar() {
-    if (!cadastro || consultando || document.hidden || signal.aborted) return;
-    const token = cadastro.token;
+    if (!assinatura || consultando || signal.aborted) return;
+    const token = assinatura.token;
     consultando = true; verificar.disabled = true;
     try {
-      const recebido = lerEstadoRadar(await solicitar({ acao: "status", token }));
-      if (!recebido) throw new Error("Não foi possível verificar a confirmação agora.");
-      if (signal.aborted || cadastro?.token !== token) return;
-      estado = recebido; mensagem(erroStatus, ""); mostrarEstado();
+      const recebido = lerEstadoRadar(await solicitar({ acao: "status", token }, 200));
+      if (!recebido) throw new Error("Estado não reconhecido.");
+      if (signal.aborted || assinatura?.token !== token) return;
+      mensagem(erroStatus, ""); mostrarEstado(recebido);
     } catch {
-      if (!signal.aborted && cadastro?.token === token) mensagem(erroStatus, "Não foi possível verificar a confirmação agora. Tente novamente.");
-    } finally { consultando = false; verificar.disabled = false; agendar(); }
+      if (!signal.aborted && assinatura?.token === token) mensagem(erroStatus, "Não foi possível consultar o estado do alerta agora. Tente novamente.");
+    } finally { consultando = false; verificar.disabled = false; }
   }
   function novoPedido() {
     if (enviando) return;
-    clearTimeout(timer); cadastro = null; acompanharAte = 0;
+    assinatura = null;
     telefone.value = ""; consentimento.checked = false;
     form.hidden = false; resultado.hidden = true;
-    confirmar.removeAttribute("href"); limparErro(); mensagem(erroStatus, "");
+    limparErro(); mensagem(erroStatus, "");
   }
   form.addEventListener("input", limparErro, { signal });
   form.addEventListener("submit", async evento => {
@@ -107,19 +92,16 @@ function iniciarRadar() {
     }
     ocupar(true);
     try {
-      const recebido = lerCadastroRadar(await solicitar(pedido.pedido, 202));
-      if (!recebido) throw new Error("Não foi possível preparar a confirmação. Tente novamente.");
+      const recebido = lerAssinaturaRadar(await solicitar(pedido.pedido, 201));
+      if (!recebido) throw new Error("Não foi possível criar o alerta. Tente novamente.");
       if (signal.aborted) return;
-      cadastro = recebido; estado = "aguardando_confirmacao";
-      acompanharAte = Math.min(Date.now() + 5 * 60_000, Date.parse(recebido.expira_em));
+      assinatura = recebido;
       telefone.value = ""; consentimento.checked = false;
-      confirmar.href = recebido.confirmarUrl;
-      prazo.textContent = `Envie a confirmação até ${new Date(recebido.expira_em).toLocaleString("pt-BR")}.`;
       form.hidden = true; resultado.hidden = false;
-      mostrarEstado(); status.focus();
-      void consultar();
+      mensagem(status, "Alerta criado! Você receberá novas ofertas e quedas de preço que correspondam à sua busca.");
+      status.focus();
     } catch (falha) {
-      if (!signal.aborted) mensagem(erro, falha instanceof Error && !["TypeError", "AbortError"].includes(falha.name) ? falha.message : "Não foi possível cadastrar o alerta agora. Tente novamente.");
+      if (!signal.aborted) mensagem(erro, falha instanceof Error && !["TypeError", "AbortError"].includes(falha.name) ? falha.message : "Não foi possível criar o alerta agora. Tente novamente.");
     } finally { ocupar(false); }
   }, { signal });
   verificar.addEventListener("click", () => { void consultar(); }, { signal });
@@ -133,12 +115,8 @@ function iniciarRadar() {
       detalhes.open = true; produto.focus();
     }, { signal });
   });
-  document.addEventListener("visibilitychange", () => {
-    clearTimeout(timer);
-    if (!document.hidden && estado === "aguardando_confirmacao" && Date.now() < acompanharAte) void consultar();
-  }, { signal });
   encerrar = () => {
-    controle.abort(); clearTimeout(timer); cadastro = null; telefone.value = ""; consentimento.checked = false;
+    controle.abort(); assinatura = null; telefone.value = ""; consentimento.checked = false;
     encerrar = undefined;
   };
   conteudo.hidden = false;
