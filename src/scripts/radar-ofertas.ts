@@ -98,7 +98,7 @@ function iniciarRadar() {
       assinatura = recebido;
       telefone.value = ""; consentimento.checked = false;
       form.hidden = true; resultado.hidden = false;
-      mensagem(status, "Alerta criado! Você receberá novas ofertas e quedas de preço que correspondam à sua busca.");
+      mensagem(status, "Alerta criado! Vamos procurar uma oferta já disponível que corresponda à sua busca. Se houver, o envio seguirá os limites e horários acima. Depois, você receberá novas ofertas e quedas de preço.");
       status.focus();
     } catch (falha) {
       if (!signal.aborted) mensagem(erro, falha instanceof Error && !["TypeError", "AbortError"].includes(falha.name) ? falha.message : "Não foi possível criar o alerta agora. Tente novamente.");
