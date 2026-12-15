@@ -9,7 +9,7 @@
  * SSR como /equipes: cadastrou no admin, apareceu. A vitrine muda com
  * o estoque de achados, não com o deploy.
  *
- * Preço é referência com data: "R$ 189,90 · visto em 14/12/2026". O card
+ * Preço é referência da oferta: "R$ 189,90 · oferta de 14/12/2026". O card
  * nunca promete o valor — quem promete é a loja.
  */
 import Base from "../../layouts/Base.astro";
@@ -142,7 +142,7 @@ const dadoEstruturado = {
         <>
           <p class="mt-6 border-b border-borda pb-3 font-dado text-[11px] uppercase tracking-[0.16em] text-oliva-400">
             {achados.length} {achados.length === 1 ? "produto indicado" : "produtos indicados"}
-            <span class="normal-case tracking-normal text-texto-2"> · preço é referência da data em que foi visto; o valor final é o da loja</span>
+            <span class="normal-case tracking-normal text-texto-2"> · preço é referência da data da oferta; o valor final é o da loja</span>
           </p>
 
           {/*
@@ -236,7 +236,7 @@ const dadoEstruturado = {
                             </a>
                             <span class="mt-0.5 block text-[10px] leading-snug text-[#8a9480]">
                               <span class="md:hidden">{EM_LOJA[o.loja]}{data && " · "}</span>
-                              {data && `preço visto ${data}`}
+                              {data && `oferta de ${data}`}
                             </span>
                           </li>
                         );
